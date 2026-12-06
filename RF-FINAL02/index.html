@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminho Livre — acessibilidade avaliada por quem esteve lá</title>
+<style>
+:root{--bg:#f3f5fb;--ink:#1a1033;--card:#fff;--pri:#5a32c8;--pt:#fff;--ok:#0b7a53;--am:#9a5b00;--bad:#c11f33;--mut:#46425a;--line:#b9b4cf}
+.hc{--bg:#000;--ink:#fff;--card:#000;--pri:#ffe600;--pt:#000;--ok:#4dff9e;--am:#ffd24d;--bad:#ff7b86;--mut:#fff;--line:#fff}
+*{box-sizing:border-box}
+html{font-size:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Atkinson Hyperlegible",Verdana,Tahoma,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.2;margin:0}
+a{color:var(--pri);font-weight:700}
+:focus-visible{outline:4px solid var(--pri);outline-offset:3px}
+.hc :focus-visible{outline-color:#fff}
+.pulo{position:absolute;left:-999px;top:0;background:var(--card);padding:.6rem 1rem;z-index:9}
+.pulo:focus{left:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1rem}
+.topo{background:var(--card);border-bottom:2px solid var(--line)}
+.topo .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-top:.7rem;padding-bottom:.7rem}
+.marca{font-weight:700;font-size:1.3rem;margin-right:auto;text-decoration:none;color:var(--ink)}
+.leitura{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn{border:2px solid var(--pri);background:var(--pri);color:var(--pt);padding:.6rem 1.1rem;min-height:2.75rem;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--pri)}
+.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.demo{background:var(--card);border-bottom:2px dashed var(--line);font-size:.9rem}
+.demo .wrap{padding-top:.5rem;padding-bottom:.5rem}
+.demo input{width:1.2rem;height:1.2rem;margin-right:.5rem;vertical-align:middle;accent-color:var(--pri)}
+.hero{background:var(--card);border-bottom:6px solid var(--pri)}
+.hero .wrap{padding-top:2.25rem;padding-bottom:2.25rem}
+.hero h1{font-size:clamp(1.7rem,5.5vw,2.8rem);max-width:30rem}
+.hero p{max-width:38rem}
+.trilha{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem .5rem;counter-reset:t}
+.trilha li{text-align:center;font-size:.85rem;position:relative}
+.trilha li::before{counter-increment:t;content:counter(t);display:grid;place-items:center;width:2.6rem;height:2.6rem;margin:0 auto .35rem;border-radius:50%;background:var(--pri);color:var(--pt);font-weight:700;font-size:1.1rem;position:relative;z-index:1}
+.trilha strong{display:block}
+.bloco{padding:2.25rem 0}
+.bloco h2{font-size:1.6rem;margin-bottom:.4rem}
+.sub{color:var(--mut);margin:0 0 1rem}
+.filtros{display:grid;gap:1rem;margin:1rem 0}
+.campo{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+label{font-weight:700}
+input,select,textarea{font:inherit;color:var(--ink);padding:.65rem .75rem;border:2px solid var(--mut);border-radius:8px;background:var(--card);width:100%;min-height:2.75rem}
+.ok{border-color:var(--ok)!important}
+.erro{border-color:var(--bad)!important}
+input[type=checkbox].erro{outline:3px solid var(--bad)}
+.msg{min-height:1.2em;font-size:.9rem;color:var(--bad);font-weight:700}
+.dica{font-size:.85rem;color:var(--mut)}
+.locais{list-style:none;margin:1rem 0;padding:0;display:grid;gap:1rem}
+.locais li{display:grid;grid-template-columns:4.5rem 1fr;gap:1rem;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:1rem}
+.locais h3{font-size:1.15rem}
+.locais p{margin:.2rem 0}
+.anel{--p:0;--cor:var(--ok);width:4.5rem;height:4.5rem;border-radius:50%;background:conic-gradient(var(--cor) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
+.anel::before{content:"";position:absolute;inset:.45rem;border-radius:50%;background:var(--card)}
+.anel b{position:relative;font-size:1.25rem}
+.f-am{--cor:var(--am)}
+.f-ruim{--cor:var(--bad)}
+.c{display:inline-block;margin:.2rem .3rem .2rem 0;padding:.1rem .6rem;border:2px solid;border-radius:999px;font-size:.82rem}
+.sim{border-color:var(--ok);color:var(--ok)}
+.nao{border-color:var(--line);color:var(--mut)}
+.sel{font-size:.82rem;border:2px solid var(--ink);padding:.05rem .5rem;border-radius:6px;margin-left:.3rem}
+.vazio{background:var(--card);border:2px dashed var(--mut);border-radius:12px;padding:1rem}
+form{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:1rem;display:grid;gap:1rem}
+fieldset{min-width:0;margin:0;border:2px solid var(--line);border-radius:10px;padding:.8rem}
+legend{font-weight:700;padding:0 .4rem}
+.grade{display:grid;gap:.6rem}
+.chk{display:flex;gap:.7rem;align-items:center;min-height:2.75rem;font-weight:400;border:2px solid var(--line);border-radius:8px;padding:.4rem .7rem}
+.chk input{width:1.4rem;height:1.4rem;min-height:0;flex:none;accent-color:var(--pri)}
+.prev{font-size:1.5rem;font-weight:700;color:var(--pri)}
+.banner{display:flex;gap:.6rem;align-items:center;padding:.8rem 1rem;border-radius:10px;border:2px solid var(--line);border-left-width:8px;background:var(--card);margin:.5rem 0;font-weight:700}
+.b-ok{border-color:var(--ok)}
+.b-ok::before{content:"✔";color:var(--ok)}
+.b-erro{border-color:var(--bad)}
+.b-erro::before{content:"✖";color:var(--bad)}
+.b-load{border-color:var(--pri)}
+.spin{flex:none;width:1.3rem;height:1.3rem;border:4px solid var(--pri);border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.acoes{display:flex;flex-wrap:wrap;gap:.75rem}
+footer{background:var(--card);border-top:2px solid var(--line);padding:1.25rem 0;font-size:.9rem}
+@media(min-width:720px){
+.trilha{grid-template-columns:repeat(6,1fr)}
+.trilha li:not(:last-child)::after{content:"";position:absolute;top:1.3rem;left:50%;width:100%;border-top:4px dotted var(--pri)}
+.filtros{grid-template-columns:2fr 1fr}
+form{grid-template-columns:1fr 1fr}
+.larga,.acoes,form .banner{grid-column:1/-1}
+.grade{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1024px){.hero .wrap{padding-top:3.25rem;padding-bottom:3.25rem}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="pulo" href="#locais">Pular para os locais</a>
+<header class="topo"><div class="wrap">
+<a class="marca" href="#">Caminho Livre</a>
+<div class="leitura" role="group" aria-label="Ajustes de leitura">
+<button type="button" class="btn alt" id="menos" aria-label="Diminuir o texto">A−</button>
+<button type="button" class="btn alt" id="mais" aria-label="Aumentar o texto">A+</button>
+<button type="button" class="btn alt" id="hc" aria-pressed="false">Alto contraste</button>
+</div>
+</div></header>
+<div class="demo"><div class="wrap"><label><input type="checkbox" id="falha">Modo demonstração: simular falha de conexão no próximo envio</label></div></div>
+
+<section class="hero"><div class="wrap">
+<h1>Antes de sair de casa, saiba se o caminho é livre.</h1>
+<p>Quem esteve no local responde seis perguntas objetivas, em vez de dar estrelas. O resultado é um índice de 0 a 100 para cada lugar do DF.</p>
+<p><strong>O índice soma os seis trechos do percurso, da calçada ao banheiro:</strong></p>
+<ol class="trilha" aria-label="Trechos avaliados e seus pontos">
+<li><strong>Vaga reservada</strong>10 pontos</li>
+<li><strong>Entrada sem degraus</strong>25 pontos</li>
+<li><strong>Portas largas</strong>15 pontos</li>
+<li><strong>Piso tátil</strong>15 pontos</li>
+<li><strong>Banheiro adaptado</strong>20 pontos</li>
+<li><strong>Sinalização</strong>15 pontos</li>
+</ol>
+</div></section>
+
+<main>
+<section class="bloco" id="locais"><div class="wrap">
+<h2>Locais avaliados</h2>
+<p class="sub">Verde indica caminho livre, laranja pede atenção e vermelho indica barreiras.</p>
+<div class="filtros">
+<div class="campo"><label for="q">Buscar por local ou região</label><input id="q" type="search" placeholder="Ex.: biblioteca ou Taguatinga"></div>
+<div class="campo"><label for="modo">Mostrar</label><select id="modo"><option value="todos">Todos os locais</option><option value="ver">Somente verificados (3 ou mais avaliações)</option><option value="70">Índice 70 ou mais</option></select></div>
+</div>
+<ul id="lista" class="locais"></ul>
+<div id="vazio" class="vazio" hidden><strong>Nenhum local encontrado com esse filtro.</strong> <a href="#avaliar">Avalie o primeiro local</a>.</div>
+</div></section>
+
+<section class="bloco" id="avaliar"><div class="wrap">
+<h2>Avaliar a acessibilidade de um local</h2>
+<p class="sub">Marque apenas o que você viu funcionando. Itens não marcados contam como ausentes.</p>
+<form id="form" novalidate>
+<div class="campo larga"><label for="local">Nome do local</label><input id="local" name="local" autocomplete="off"><small class="msg" id="e-local"></small></div>
+<div class="campo"><label for="regiao">Região administrativa</label><select id="regiao" name="regiao"><option value="">Selecione</option><option>Águas Claras</option><option>Asa Norte</option><option>Asa Sul</option><option>Ceilândia</option><option>Gama</option><option>Guará</option><option>Samambaia</option><option>Taguatinga</option></select><small class="msg" id="e-regiao"></small></div>
+<div class="campo"><label for="categoria">Tipo de local</label><select id="categoria" name="categoria"><option value="">Selecione</option><option>Comércio</option><option>Educação</option><option>Lazer</option><option>Saúde</option><option>Serviço público</option></select><small class="msg" id="e-categoria"></small></div>
+<fieldset class="larga"><legend>O que você encontrou no local?</legend>
+<div class="grade">
+<label class="chk"><input type="checkbox" name="c" value="v">Vaga reservada perto da entrada</label>
+<label class="chk"><input type="checkbox" name="c" value="r">Entrada sem degraus ou com rampa</label>
+<label class="chk"><input type="checkbox" name="c" value="p">Portas com 80 cm ou mais</label>
+<label class="chk"><input type="checkbox" name="c" value="t">Piso tátil até o atendimento</label>
+<label class="chk"><input type="checkbox" name="c" value="b">Banheiro adaptado</label>
+<label class="chk"><input type="checkbox" name="c" value="s">Sinalização em braille, Libras ou alto contraste</label>
+</div></fieldset>
+<p class="larga">Índice desta avaliação: <output id="prev" class="prev">0</output> de 100</p>
+<div class="campo larga"><label for="comentario">O que ajudou ou atrapalhou?</label><textarea id="comentario" name="comentario" rows="3" maxlength="200"></textarea><small class="dica" id="cont">0/200</small><small class="msg" id="e-comentario"></small></div>
+<div class="campo larga"><label class="chk"><input type="checkbox" id="confirma" name="confirma">Estive neste local nos últimos 6 meses</label><small class="msg" id="e-confirma"></small></div>
+<div id="status" class="banner" role="status" hidden></div>
+<div class="acoes"><button class="btn" id="env" type="submit">Enviar avaliação</button><button class="btn alt" type="reset">Limpar formulário</button></div>
+</form>
+</div></section>
+</main>
+
+<footer><div class="wrap">Protótipo acadêmico do Laboratório de Inovação. Os locais e as avaliações são fictícios, criados para demonstração, e nenhum dado sai do seu navegador.</div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W={v:10,r:25,p:15,t:15,b:20,s:15};
+const SH={v:'Vaga reservada',r:'Entrada sem degraus',p:'Portas largas',t:'Piso tátil',b:'Banheiro adaptado',s:'Sinalização acessível'};
+const idx=rv=>[...rv].reduce((a,c)=>a+W[c],0);
+const chave=(n,r)=>n.trim().toLowerCase()+'|'+r;
+const locais=[
+{n:'Biblioteca Comunitária da Quadra',r:'Asa Norte',c:'Educação',rv:['rptbs','vrptbs','vrpbs','rptb']},
+{n:'Agência de Atendimento Modelo',r:'Ceilândia',c:'Serviço público',rv:['vrptbs','vrptb','vrptbs']},
+{n:'Clínica Bem Viver',r:'Taguatinga',c:'Saúde',rv:['vrb','rb']},
+{n:'Praça das Jabuticabeiras',r:'Guará',c:'Lazer',rv:['vrt','vrpt','vr']},
+{n:'Padaria Pão de Quadra',r:'Asa Sul',c:'Comércio',rv:['p']}
+];
+const avaliados=new Set();
+const f=$('#form');
+
+function banner(el,tipo,html){el.className='banner b-'+tipo;el.hidden=false;el.innerHTML=(tipo==='load'?'<span class="spin" aria-hidden="true"></span>':'')+'<span>'+html+'</span>'}
+
+function resumo(l){
+ const n=l.rv.length,i=Math.round(l.rv.reduce((a,x)=>a+idx(x),0)/n);
+ const faixa=i>=75?['','Caminho livre']:i>=40?['f-am','Atenção']:['f-ruim','Barreiras'];
+ const conf=n>=3?'Verificado':n===2?'Parcial':'Em análise';
+ const pres=Object.keys(W).filter(k=>l.rv.filter(x=>x.includes(k)).length*2>=n);
+ return{n,i,faixa,conf,pres};
+}
+
+function render(){
+ const q=$('#q').value.trim().toLowerCase(),m=$('#modo').value;
+ const ul=$('#lista');ul.innerHTML='';
+ const L=locais.filter(l=>{
+  const s=resumo(l);
+  return (l.n+' '+l.r).toLowerCase().includes(q)&&(m==='todos'||(m==='ver'&&s.n>=3)||(m==='70'&&s.i>=70));
+ });
+ $('#vazio').hidden=L.length>0;
+ L.forEach(l=>{
+  const s=resumo(l);
+  const chips=Object.keys(W).map(k=>'<span class="c '+(s.pres.includes(k)?'sim">✔ ':'nao">✖ Falta: ')+SH[k]+'</span>').join('');
+  const li=document.createElement('li');
+  li.innerHTML='<div class="anel '+s.faixa[0]+'" style="--p:'+s.i+'" role="img" aria-label="Índice '+s.i+' de 100"><b>'+s.i+'</b></div>'
+   +'<div><h3>'+esc(l.n)+'</h3><p>'+esc(l.r)+', '+esc(l.c)+'. '+s.n+(s.n>1?' avaliações':' avaliação')+'.</p>'
+   +'<p><strong>'+s.faixa[1]+'</strong><span class="sel">'+s.conf+'</span></p><div>'+chips+'</div></div>';
+  ul.append(li);
+ });
+}
+
+function prev(){
+ const v=[...f.querySelectorAll('input[name=c]:checked')].map(x=>x.value).join('');
+ $('#prev').textContent=idx(v);
+ return v;
+}
+function cont(){$('#cont').textContent=f.elements.comentario.value.length+'/200'}
+
+const V={
+ local:v=>v.trim().length>=3&&v.trim().length<=60?'':'Informe o nome do local com 3 a 60 caracteres.',
+ regiao:v=>v?'':'Escolha a região administrativa.',
+ categoria:v=>v?'':'Escolha o tipo de local.',
+ comentario:v=>v.trim().length>=10&&v.trim().length<=200?'':'Conte o que ajudou ou atrapalhou em 10 a 200 caracteres.',
+ confirma:v=>v?'':'Confirme que esteve no local nos últimos 6 meses.'
+};
+const val=el=>el.type==='checkbox'?el.checked:el.value;
+
+function check(el){
+ const m=V[el.name](val(el));
+ $('#e-'+el.name).textContent=m;
+ el.classList.toggle('erro',!!m);
+ el.classList.toggle('ok',!m);
+ el.setAttribute('aria-invalid',m?'true':'false');
+ return !m;
+}
+
+Object.keys(V).forEach(k=>{
+ const el=f.elements[k];
+ const live=()=>{if(el.dataset.t||!V[k](val(el)))check(el);if(k==='comentario')cont()};
+ el.addEventListener('blur',()=>{el.dataset.t=1;check(el)});
+ el.addEventListener('input',live);
+ el.addEventListener('change',live);
+});
+f.querySelectorAll('input[name=c]').forEach(x=>x.addEventListener('change',prev));
+
+function limpar(){
+ f.querySelectorAll('.ok,.erro').forEach(x=>{x.classList.remove('ok','erro');x.removeAttribute('aria-invalid');delete x.dataset.t});
+ f.querySelectorAll('.msg').forEach(m=>{m.textContent=''});
+ $('#status').hidden=true;
+}
+f.addEventListener('reset',()=>{limpar();setTimeout(()=>{prev();cont()},0)});
+
+f.addEventListener('submit',e=>{
+ e.preventDefault();
+ const st=$('#status');
+ const bad=Object.keys(V).filter(k=>{f.elements[k].dataset.t=1;return !check(f.elements[k])});
+ if(bad.length){
+  banner(st,'erro','Revise '+bad.length+(bad.length>1?' campos destacados':' campo destacado')+' antes de enviar.');
+  f.elements[bad[0]].focus();return;
+ }
+ const n=f.elements.local.value.trim(),r=f.elements.regiao.value,c=f.elements.categoria.value,k=chave(n,r);
+ if(avaliados.has(k)){
+  banner(st,'erro','Você já avaliou este local nesta sessão. Avalie outro local ou procure este na lista.');
+  f.elements.local.classList.add('erro');f.elements.local.focus();return;
+ }
+ const rv=prev(),b=$('#env');b.disabled=true;
+ banner(st,'load','Enviando sua avaliação…');
+ setTimeout(()=>{
+  b.disabled=false;
+  if($('#falha').checked){banner(st,'erro','Não foi possível conectar ao servidor. Sua avaliação continua no formulário; tente novamente.');return}
+  let l=locais.find(x=>chave(x.n,x.r)===k);
+  if(l){l.rv.push(rv)}else{l={n,r,c,rv:[rv]};locais.unshift(l)}
+  avaliados.add(k);
+  const s=resumo(l);
+  f.reset();
+  $('#q').value='';$('#modo').value='todos';
+  render();
+  banner(st,'ok','Avaliação registrada. '+esc(l.n)+' agora tem '+s.n+(s.n>1?' avaliações':' avaliação')+' e índice '+s.i+'.');
+ },1200);
+});
+
+let tam=100;
+const ap=d=>{tam=Math.min(150,Math.max(90,tam+d));document.documentElement.style.fontSize=tam+'%'};
+$('#mais').addEventListener('click',()=>ap(10));
+$('#menos').addEventListener('click',()=>ap(-10));
+$('#hc').addEventListener('click',e=>{
+ const on=document.body.classList.toggle('hc');
+ e.currentTarget.setAttribute('aria-pressed',String(on));
+});
+$('#q').addEventListener('input',render);
+$('#modo').addEventListener('change',render);
+
+render();prev();cont();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hora de Quadra — banco de tempo entre vizinhos do DF</title>
+<style>
+:root{--ink:#14213d;--sol:#f5c400;--sol2:#fff4b8;--bg:#e9ecef;--card:#fff;--ok:#1b7a4a;--bad:#b3261e;--mut:#4b5563}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;line-height:1.15;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pulo{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:9}
+.pulo:focus{left:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1rem}
+.topo{background:var(--ink);color:#fff}
+.topo .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding-top:.75rem;padding-bottom:.75rem}
+.marca{font:700 1.3rem Rockwell,"Roboto Slab",Georgia,serif;margin-right:auto;text-decoration:none;color:var(--sol)}
+.topo nav{display:flex;gap:1rem}
+.topo nav a{color:#fff}
+.topo p{margin:0}
+.saldo{background:var(--sol);color:var(--ink);border-radius:999px;padding:.2rem .85rem;font-weight:700}
+.demo{background:var(--sol2);font-size:.9rem}
+.demo .wrap{padding-top:.4rem;padding-bottom:.4rem}
+.demo input{width:auto;margin-right:.4rem}
+.hero{background:var(--sol)}
+.hero .wrap{display:grid;gap:1.5rem;padding-top:2.5rem;padding-bottom:2.5rem;align-items:center}
+.hero h1{font-size:clamp(1.8rem,6vw,3rem)}
+.hero p{max-width:34rem}
+.eq{font:900 clamp(3.4rem,18vw,7rem)/1 Rockwell,"Roboto Slab",Georgia,serif;display:flex;align-items:center;gap:.15em}
+.eq span{font-size:.7em}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--ink);color:#fff;padding:.65rem 1.1rem;border-radius:6px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.bloco{padding:2.25rem 0}
+.bloco h2{font-size:1.7rem;margin-bottom:.35rem}
+.bloco .sub{color:var(--mut);margin:0 0 1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.chips button{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:.35rem .9rem;font:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ofertas{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.ofertas li{display:grid;grid-template-columns:4rem 1fr;gap:.75rem 1rem;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:.75rem}
+.hrs{background:var(--sol);border-radius:6px;font:900 1.6rem Rockwell,"Roboto Slab",Georgia,serif;display:grid;place-items:center;height:4rem}
+.ofertas h3{font-size:1.1rem}
+.ofertas p{margin:.15rem 0 0;color:var(--mut);font-size:.92rem}
+.ofertas .btn{grid-column:1/-1}
+.banner{display:flex;gap:.6rem;align-items:center;padding:.7rem .9rem;border-radius:6px;border:2px solid;margin:.75rem 0;font-weight:600}
+.b-ok{background:#e4f5ec;border-color:var(--ok);color:#0f4a2b}
+.b-erro{background:#fdeaea;border-color:var(--bad);color:#7a1610}
+.b-load{background:#fff;border-color:var(--ink)}
+.spin{flex:none;width:1.2rem;height:1.2rem;border:3px solid var(--ink);border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.vazio{background:#fff;border:2px dashed var(--mut);border-radius:8px;padding:1rem}
+form{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:1rem;display:grid;gap:1rem}
+.campo{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+label{font-weight:700}
+input,select,textarea{font:inherit;color:inherit;padding:.6rem .7rem;border:2px solid var(--mut);border-radius:6px;background:#fff;width:100%}
+.ok{border-color:var(--ok)!important;background:#f3fbf6!important}
+.erro{border-color:var(--bad)!important;background:#fff6f5!important}
+.msg{min-height:1.2em;font-size:.88rem;color:var(--bad);font-weight:600}
+.dica{font-size:.85rem;color:var(--mut)}
+.acoes{display:flex;flex-wrap:wrap;gap:.75rem}
+.passos{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.passos li{counter-increment:p;padding-left:2.6rem;position:relative}
+.passos li::before{content:counter(p);position:absolute;left:0;top:0;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:var(--sol);display:grid;place-items:center;font-weight:800}
+footer{background:var(--ink);color:#fff;padding:1.25rem 0;font-size:.9rem}
+@media(min-width:640px){
+.hero .wrap{grid-template-columns:1.4fr 1fr}
+form{grid-template-columns:1fr 1fr}
+.campo.larga,.acoes,form .banner{grid-column:1/-1}
+.ofertas li{grid-template-columns:4.5rem 1fr auto}
+.ofertas .btn{grid-column:auto}
+}
+@media(min-width:1024px){.hero .wrap{padding-top:3.5rem;padding-bottom:3.5rem}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="pulo" href="#ofertas">Pular para as ofertas</a>
+<header class="topo"><div class="wrap">
+<a class="marca" href="#">Hora de Quadra</a>
+<nav aria-label="Principal"><a href="#ofertas">Ofertas</a><a href="#publicar">Publicar</a><a href="#como">Como funciona</a></nav>
+<p>Seu saldo <output id="saldo" class="saldo">3h</output></p>
+</div></header>
+<div class="demo"><div class="wrap"><label><input type="checkbox" id="falha">Modo demonstração: simular falha de conexão nas próximas ações</label></div></div>
+
+<section class="hero"><div class="wrap">
+<div>
+<h1>Seu tempo vale o mesmo que o de qualquer vizinho.</h1>
+<p>Ensine, conserte ou acompanhe alguém na sua região e use as horas ganhas para receber ajuda. Aqui ninguém paga em reais.</p>
+<div class="btns"><a class="btn" href="#ofertas">Ver ofertas</a><a class="btn alt" href="#publicar">Publicar minha oferta</a></div>
+</div>
+<div class="eq" aria-hidden="true">1h<span>=</span>1h</div>
+</div></section>
+
+<main>
+<section class="bloco" id="ofertas"><div class="wrap">
+<h2>Ofertas na sua região</h2>
+<p class="sub">Escolha uma oferta e solicite com as horas do seu saldo.</p>
+<div class="chips" role="group" aria-label="Filtrar por categoria">
+<button type="button" data-f="Todas" aria-pressed="true">Todas</button>
+<button type="button" data-f="Aulas" aria-pressed="false">Aulas</button>
+<button type="button" data-f="Reparos" aria-pressed="false">Reparos</button>
+<button type="button" data-f="Cuidado" aria-pressed="false">Cuidado</button>
+<button type="button" data-f="Tecnologia" aria-pressed="false">Tecnologia</button>
+</div>
+<div id="aviso" class="banner" role="status" hidden></div>
+<ul id="lista" class="ofertas"></ul>
+<div id="vazio" class="vazio" hidden><strong>Nenhuma oferta nesta categoria ainda.</strong> <a href="#publicar">Publique a primeira oferta</a>.</div>
+</div></section>
+
+<section class="bloco" id="publicar"><div class="wrap">
+<h2>Publicar uma oferta</h2>
+<p class="sub">Todos os campos são obrigatórios. Sua primeira oferta rende 1h de bônus.</p>
+<form id="form" novalidate>
+<div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name"><small class="msg" id="e-nome"></small></div>
+<div class="campo"><label for="email">Seu e-mail</label><input id="email" name="email" type="email" autocomplete="email"><small class="msg" id="e-email"></small></div>
+<div class="campo"><label for="categoria">Categoria</label><select id="categoria" name="categoria"><option value="">Selecione</option><option>Aulas</option><option>Reparos</option><option>Cuidado</option><option>Tecnologia</option></select><small class="msg" id="e-categoria"></small></div>
+<div class="campo"><label for="regiao">Região administrativa</label><select id="regiao" name="regiao"><option value="">Selecione</option><option>Águas Claras</option><option>Asa Norte</option><option>Asa Sul</option><option>Ceilândia</option><option>Gama</option><option>Guará</option><option>Samambaia</option><option>Taguatinga</option></select><small class="msg" id="e-regiao"></small></div>
+<div class="campo"><label for="titulo">O que você oferece</label><input id="titulo" name="titulo" placeholder="Ex.: Aulas de inglês para conversação"><small class="msg" id="e-titulo"></small></div>
+<div class="campo"><label for="horas">Horas por sessão (1 a 4)</label><input id="horas" name="horas" type="number" min="1" max="4" step="1" inputmode="numeric"><small class="msg" id="e-horas"></small></div>
+<div class="campo larga"><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" rows="4" maxlength="200" placeholder="Conte como será a troca, dias e horários possíveis."></textarea><small class="dica" id="cont">0/200</small><small class="msg" id="e-descricao"></small></div>
+<div id="status" class="banner" role="status" hidden></div>
+<div class="acoes"><button class="btn" id="pub" type="submit">Publicar oferta</button><button class="btn alt" type="reset">Limpar formulário</button></div>
+</form>
+</div></section>
+
+<section class="bloco" id="como"><div class="wrap">
+<h2>Como funciona</h2>
+<ol class="passos">
+<li><strong>Você começa com 3h.</strong> Todo morador recebe um crédito de boas-vindas.</li>
+<li><strong>Solicite ajuda.</strong> As horas da oferta escolhida são reservadas do seu saldo.</li>
+<li><strong>Ofereça o que sabe.</strong> Publique uma oferta e ganhe 1h de bônus na primeira vez.</li>
+</ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">Protótipo acadêmico do Laboratório de Inovação. Ofertas e pessoas são fictícias e nenhum dado sai do seu navegador.</div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saldo=3,bonus=false,filtro='Todas',nid=7;
+const ofertas=[
+{id:1,t:'Aulas de violão para iniciantes',a:'Marina Alves',r:'Asa Sul',c:'Aulas',h:1},
+{id:2,t:'Troca de resistência de chuveiro e pequenos reparos elétricos',a:'Raimundo Souza',r:'Ceilândia',c:'Reparos',h:2},
+{id:3,t:'Companhia e leitura para pessoas idosas',a:'Célia Ferreira',r:'Taguatinga',c:'Cuidado',h:1},
+{id:4,t:'Ajuda para criar e-mail e usar o app do banco',a:'Lucas Prado',r:'Guará',c:'Tecnologia',h:1},
+{id:5,t:'Reforço de matemática para o ensino médio',a:'Beatriz Nunes',r:'Asa Norte',c:'Aulas',h:2},
+{id:6,t:'Montagem de móveis e prateleiras',a:'Jorge Matos',r:'Samambaia',c:'Reparos',h:3}
+];
+const f=$('#form');
+
+function banner(el,tipo,html){el.className='banner b-'+tipo;el.hidden=false;el.innerHTML=(tipo==='load'?'<span class="spin" aria-hidden="true"></span>':'')+'<span>'+html+'</span>'}
+
+function render(){
+ $('#saldo').textContent=saldo+'h';
+ const ul=$('#lista');ul.innerHTML='';
+ const L=ofertas.filter(o=>filtro==='Todas'||o.c===filtro);
+ $('#vazio').hidden=L.length>0;
+ L.forEach(o=>{
+  const li=document.createElement('li');
+  li.innerHTML='<div class="hrs">'+o.h+'h</div><div><h3>'+esc(o.t)+'</h3><p>'+esc(o.a)+', '+esc(o.r)+'. Categoria: '+esc(o.c)+'.</p></div>';
+  const b=document.createElement('button');b.type='button';b.className='btn';
+  if(o.meu){b.textContent='Sua oferta';b.disabled=true}
+  else if(o.sol){b.textContent='Solicitada';b.disabled=true}
+  else{b.textContent='Solicitar por '+o.h+'h';b.addEventListener('click',()=>solicitar(o))}
+  li.append(b);ul.append(li);
+ });
+}
+
+function setFiltro(v){
+ filtro=v;
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===v)));
+ render();
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setFiltro(b.dataset.f)));
+
+function solicitar(o){
+ const av=$('#aviso');
+ if(saldo<o.h){banner(av,'erro','Saldo insuficiente: você tem '+saldo+'h e esta troca custa '+o.h+'h. Publique uma oferta para ganhar 1h de bônus.');return}
+ banner(av,'load','Reservando '+o.h+'h do seu saldo…');
+ setTimeout(()=>{
+  if($('#falha').checked){banner(av,'erro','Não foi possível conectar ao servidor. Seu saldo não foi alterado. Tente novamente.');return}
+  saldo-=o.h;o.sol=true;render();
+  banner(av,'ok','Troca solicitada. Reservamos '+o.h+'h do seu saldo e '+esc(o.a.split(' ')[0])+' vai entrar em contato.');
+ },900);
+}
+
+const V={
+ nome:v=>v.trim().length>=3&&/^[A-Za-zÀ-ÿ' ]+$/.test(v.trim())?'':'Informe seu nome com pelo menos 3 letras, sem números.',
+ email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Informe um e-mail válido, como nome@email.com.',
+ categoria:v=>v?'':'Escolha uma categoria.',
+ regiao:v=>v?'':'Escolha sua região administrativa.',
+ titulo:v=>v.trim().length>=8&&v.trim().length<=60?'':'Descreva a oferta em 8 a 60 caracteres.',
+ horas:v=>Number.isInteger(+v)&&+v>=1&&+v<=4&&v!==''?'':'Informe um número inteiro de 1 a 4 horas.',
+ descricao:v=>v.trim().length>=20&&v.trim().length<=200?'':'Escreva de 20 a 200 caracteres.'
+};
+
+function check(el){
+ const m=V[el.name](el.value);
+ $('#e-'+el.name).textContent=m;
+ el.classList.toggle('erro',!!m);
+ el.classList.toggle('ok',!m);
+ el.setAttribute('aria-invalid',m?'true':'false');
+ return !m;
+}
+function cont(){$('#cont').textContent=f.elements.descricao.value.length+'/200'}
+
+Object.keys(V).forEach(k=>{
+ const el=f.elements[k];
+ el.addEventListener('blur',()=>{el.dataset.t=1;check(el)});
+ el.addEventListener('input',()=>{if(el.dataset.t||!V[k](el.value))check(el);if(k==='descricao')cont()});
+ el.addEventListener('change',()=>{if(el.dataset.t||!V[k](el.value))check(el)});
+});
+
+function limpar(){
+ f.querySelectorAll('.ok,.erro').forEach(x=>{x.classList.remove('ok','erro');x.removeAttribute('aria-invalid');delete x.dataset.t});
+ f.querySelectorAll('.msg').forEach(m=>{m.textContent=''});
+ $('#status').hidden=true;
+}
+f.addEventListener('reset',()=>{limpar();setTimeout(cont,0)});
+
+f.addEventListener('submit',e=>{
+ e.preventDefault();
+ const st=$('#status');
+ const bad=Object.keys(V).filter(k=>{f.elements[k].dataset.t=1;return !check(f.elements[k])});
+ if(bad.length){
+  banner(st,'erro','Revise '+bad.length+(bad.length>1?' campos destacados':' campo destacado')+' em vermelho antes de publicar.');
+  f.elements[bad[0]].focus();return;
+ }
+ const d=Object.fromEntries(new FormData(f));
+ const em=d.email.trim().toLowerCase(),tt=d.titulo.trim();
+ if(ofertas.some(o=>o.meu&&o.m===em&&o.t.toLowerCase()===tt.toLowerCase())){
+  banner(st,'erro','Você já publicou uma oferta com este título. Altere o título para diferenciá-la.');
+  f.elements.titulo.classList.add('erro');f.elements.titulo.focus();return;
+ }
+ const btn=$('#pub');btn.disabled=true;
+ banner(st,'load','Publicando sua oferta…');
+ setTimeout(()=>{
+  btn.disabled=false;
+  if($('#falha').checked){banner(st,'erro','Não foi possível conectar ao servidor. Seus dados continuam no formulário; tente novamente.');return}
+  ofertas.unshift({id:nid++,t:tt,a:d.nome.trim(),r:d.regiao,c:d.categoria,h:+d.horas,meu:true,m:em});
+  let extra='';
+  if(!bonus){bonus=true;saldo+=1;extra=' Você ganhou 1h de bônus de estreia.'}
+  setFiltro('Todas');
+  f.reset();
+  banner(st,'ok','Oferta publicada na lista de ofertas.'+extra);
+ },1200);
+});
+
+render();cont();
+})();
+</script>
+</body>
+</html>
